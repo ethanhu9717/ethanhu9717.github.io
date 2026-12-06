@@ -36,7 +36,6 @@ export const HOME_LINKS = [
 ];
 
 export const NAV_LINKS = [
-  { href: '/archive/', label: '归档' },
   { href: '/about/', label: '关于' },
   { href: '/now/', label: 'Now' },
 ];

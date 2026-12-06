@@ -1,0 +1,130 @@
+---
+import { formatDate, getExcerpt, getPostUrl, getPublishedPosts } from '../utils/posts';
+import { withBase } from '../utils/paths';
+const recent = (await getPublishedPosts()).slice(0, 10);
+---
+<button id="open-search" type="button" aria-label="搜索文章" aria-haspopup="dialog" hidden>
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+</button>
+<dialog id="site-search" aria-label="搜索文章" data-index={withBase('/pagefind/pagefind.js')}>
+  <div class="search-bar">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" aria-label="搜索文章" placeholder="搜索文章…" autocomplete="off" />
+    <button type="button" aria-label="关闭搜索">×</button>
+  </div>
+  <div class="matches">
+    <p role="status"></p>
+    <div class="recent">
+      <h2>近期文章</h2>
+      <ul>{recent.map(post => (
+        <li><a href={getPostUrl(post)}>
+          <strong>{post.data.title}</strong>
+          <time>{formatDate(post.data.date)}</time>
+          <small>{post.data.description || getExcerpt(post)}</small>
+        </a></li>
+      ))}</ul>
+    </div>
+    <ul class="results"></ul>
+  </div>
+</dialog>
+<script is:inline>
+  (() => {
+    const modal = document.getElementById('site-search');
+    const open = document.getElementById('open-search');
+    const input = modal.querySelector('input');
+    const status = modal.querySelector('[role=status]');
+    const list = modal.querySelector('.results');
+    const recent = modal.querySelector('.recent');
+    let revision = 0;
+    open.hidden = false;
+    open.onclick = () => { modal.showModal(); input.focus(); };
+    modal.querySelector('button').onclick = () => modal.close();
+    modal.onclose = () => {
+      revision++;
+      recent.hidden = false;
+      input.value = '';
+      list.replaceChildren();
+      status.textContent = '';
+      open.focus();
+    };
+    input.oninput = async () => {
+      const current = ++revision;
+      const query = input.value.trim();
+      list.replaceChildren();
+      status.textContent = query ? '搜索中…' : '';
+      recent.hidden = Boolean(query);
+      modal.querySelector('.matches').scrollTop = 0;
+      if (!query) return;
+      try {
+        const api = await import(modal.dataset.index);
+        const { results } = await api.search(query);
+        if (current !== revision) return;
+        const items = await Promise.all(results.slice(0, 30).map(result => result.data()));
+        if (current !== revision) return;
+        status.textContent = items.length ? '' : '没有找到相关文章。';
+        for (const item of items) {
+          const row = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = item.url;
+          const title = document.createElement('strong');
+          title.textContent = item.meta.title;
+          link.append(title);
+          row.append(link);
+          if (item.meta.date) {
+            const date = document.createElement('time');
+            date.textContent = item.meta.date;
+            link.append(date);
+          }
+          if (item.excerpt) {
+            const excerpt = document.createElement('small');
+            excerpt.textContent = new DOMParser().parseFromString(item.excerpt, 'text/html').body.textContent;
+            link.append(excerpt);
+          }
+          list.append(row);
+        }
+      } catch {
+        if (current === revision) status.textContent = '暂时无法加载搜索索引。';
+      }
+    };
+  })();
+</script>
+<style>
+  button { color: var(--text); background: transparent; border: 0; cursor: pointer; padding: .35rem; }
+  #open-search {
+    align-self: center;
+    margin-inline-end: -13.5px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    color: var(--muted);
+    line-height: 0;
+  }
+  #open-search:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; border-radius: 4px; }
+  #open-search:not([hidden]) { display: inline-grid; place-items: center; }
+  #open-search svg { display: block; width: 17px; height: 17px; }
+  #open-search:hover { color: var(--text); }
+  dialog { width: min(660px, calc(100% - 2rem)); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+  dialog::backdrop { background: rgb(0 0 0 / 55%); }
+  .search-bar { border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: .65rem 1rem; gap: .5rem; }
+  .search-bar button { font-size: 1.4rem; }
+  input { flex: 1; min-width: 0; padding: .45rem 0; font: inherit; font-size: 1rem; color: inherit; background: transparent; border: none; }
+  .matches { max-height: 50dvh; overflow-y: auto; }
+  .matches ul { list-style: none; padding: 0; margin: 0; }
+  .matches h2, .matches [role=status]:not(:empty) { margin: 0; padding: .65rem 1rem .3rem; font: 500 .85rem/1.5 var(--font-sans); color: var(--secondary); }
+  .matches p { margin: 0; }
+  .matches :global(li a) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .15rem .7rem;
+    padding: .6rem 1rem;
+    margin: 0;
+    color: var(--strong);
+    font: 400 1rem/1.5 var(--font-sans);
+  }
+  .matches :global(li a:hover), .matches :global(li a:focus-visible) { background: var(--accent-soft); }
+  .matches :global(strong) { overflow-wrap: anywhere; font-weight: 600; }
+  .matches :global(time), .matches :global(small) { color: var(--secondary); font-size: .82rem; }
+  .matches :global(time) { align-self: center; font-variant-numeric: tabular-nums; }
+  .matches :global(small) { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 380px) { :global(.site-header:has(#open-search)) { gap: 4px; padding-inline: 12px; } }
+</style>

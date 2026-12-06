@@ -20,6 +20,10 @@ const jsonLd = {
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} jsonLd={jsonLd}>
+  <div class="journal-heading">
+    <h1>近期文章</h1>
+    <a href={withBase('/archive/')}>全部归档 <span aria-hidden="true">↗</span></a>
+  </div>
   {
     first.posts.length > 0 ? (
       <PostFeed page={first} />

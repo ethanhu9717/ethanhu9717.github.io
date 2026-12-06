@@ -64,6 +64,7 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <article class="post" data-pagefind-body>
+    <meta data-pagefind-meta="date[content]" content={formatDate(post.data.date)} />
     <header class="post-header">
       <h1 data-pagefind-meta="title">{post.data.title}</h1>
       {tags.length > 0 && <TagList tags={tags} pills />}

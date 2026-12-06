@@ -12,7 +12,7 @@ interface Props {
   pills?: boolean;
 }
 
-const { showCount = false, label, pills = false } = Astro.props;
+const { showCount = false, label, pills = true } = Astro.props;
 const tags = Astro.props.tags.map((tag) =>
   typeof tag === 'string' ? { name: tag, count: 0 } : { name: tag.name, count: tag.posts.length },
 );
@@ -24,8 +24,7 @@ const tags = Astro.props.tags.map((tag) =>
     tags.map((tag, index) => (
       <>
         {!pills && index > 0 && '、'}
-        <a href={getTagUrl(tag.name)}>{tag.name}</a>
-        {showCount && <span class="tag-count">（{tag.count}）</span>}
+        <a href={getTagUrl(tag.name)}>{tag.name}{showCount && <small>（{tag.count}）</small>}</a>
       </>
     ))
   }

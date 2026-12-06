@@ -6,7 +6,8 @@
 
 :root {
   color-scheme: light;
-  --bg: #ffffff;
+  --bg: #faf8f2;
+  --ink-accent: #994524;
   --strong: rgb(0 0 0 / 94%);
   --text: rgb(0 0 0 / 82%);
   --secondary: rgb(0 0 0 / 70%);
@@ -28,7 +29,8 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #141414;
+  --bg: #1d201e;
+    --ink-accent: #efa67e;
   --strong: rgb(255 255 255 / 94%);
   --text: rgb(255 255 255 / 82%);
   --secondary: rgb(255 255 255 / 70%);
@@ -52,7 +54,8 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #141414;
+    --bg: #1d201e;
+    --ink-accent: #efa67e;
     --strong: rgb(255 255 255 / 94%);
     --text: rgb(255 255 255 / 82%);
     --secondary: rgb(255 255 255 / 70%);

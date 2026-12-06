@@ -9,7 +9,7 @@
   --font-sans:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", sans-serif;
-  --font-heading: var(--font-sans);
+  --font-heading: Georgia, "Songti SC", "Noto Serif CJK SC", serif;
   /* 只用在代码上，里面没有中文字体。 */
   --font-mono:
     "JetBrains Mono NL", "JetBrains Mono", ui-monospace, "SFMono-Regular",
@@ -121,13 +121,17 @@ kbd {
 .site-nav {
   display: flex;
   flex: 0 0 auto;
-  align-items: baseline;
-  gap: 1.25em;
+  align-items: center;
+  gap: 28px;
 }
 
-.site-nav a {
-  padding: 12px 6px;
-  margin: -12px -6px;
+.site-nav > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 6px;
+  margin-inline: -6px;
   color: var(--muted);
   text-decoration: none;
 }
@@ -145,8 +149,12 @@ kbd {
 .theme-toggle {
   display: inline-flex;
   align-self: center;
-  padding: 12px 8px;
-  margin: -12px -8px;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin-inline: -15px 0;
   color: var(--muted);
   background: none;
   border: 0;
@@ -334,10 +342,12 @@ kbd {
 }
 
 .post-entry + .post-entry {
-  margin-top: clamp(2.5rem, 6vw, 3.75rem);
+  margin-top: 0;
 }
 
 .post-entry-link {
+  padding-block: 1.45rem;
+  border-bottom: 1px solid var(--line);
   display: block;
   color: var(--text);
   text-decoration: none;
@@ -1065,7 +1075,7 @@ kbd {
   }
 
   .site-nav {
-    gap: 1em;
+    gap: 22px;
   }
 }
 
@@ -1144,4 +1154,50 @@ html.theme-instant * {
   to {
     clip-path: circle(var(--theme-radius) at var(--theme-x) var(--theme-y));
   }
+}
+
+.journal-heading a, .site-title {
+  color: var(--ink-accent);
+}
+
+.entry-description {
+  color: var(--secondary);
+  margin: .5rem 0 0;
+  line-height: 1.65;
+}
+
+body:has(.journal-heading) .site-header { margin-bottom: 1.5rem; }
+
+.journal-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: .6rem;
+  border-bottom: 2px solid var(--strong);
+}
+
+.journal-heading h1 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.journal-heading a { font-size: .9rem; }
+.post-header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1.7rem;
+}
+.post-header h1 {
+  font-size: clamp(2rem, 5vw, 3.35rem);
+  line-height: 1.24;
+  text-wrap: balance;
+}
+.post .prose {
+  max-width: 38em;
+  line-height: 1.95;
+}
+.post .prose blockquote { border-color: var(--ink-accent); }
+@media (max-width: 480px) {
+  .site-header { margin-bottom: 2rem; }
+  .post-entry-title { font-size: 1.23rem; }
+  .post-entry-link { padding-block: 1.15rem; }
 }

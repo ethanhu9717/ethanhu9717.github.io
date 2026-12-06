@@ -1,4 +1,5 @@
 ---
+import SiteSearch from './SiteSearch.astro';
 import { NAV_LINKS, SITE_TITLE } from '../consts';
 import { stripBase, withBase } from '../utils/paths';
 
@@ -9,6 +10,7 @@ const currentPath = stripBase(Astro.url.pathname);
   <a class="site-title" href={withBase('/')}>{SITE_TITLE}</a>
 
   <nav class="site-nav" aria-label="主导航">
+    <SiteSearch />
     {
       NAV_LINKS.map((link) => (
         <a
